@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ Машина случайных фактов</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        /* Анимированные частицы на фоне */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(233, 69, 96, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(72, 149, 239, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(255, 190, 11, 0.1) 0%, transparent 50%);
+            animation: bgPulse 8s ease-in-out infinite;
+            z-index: 0;
+        }
+
+        @keyframes bgPulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        /* Заголовок */
+        .title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 10px;
+            text-shadow: 0 0 40px rgba(255, 190, 11, 0.4);
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.6);
+            margin-bottom: 50px;
+            font-style: italic;
+            letter-spacing: 1px;
+        }
+
+        .heart-emoji {
+            display: inline-block;
+            animation: heartbeat 1.2s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            15% { transform: scale(1.25); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.15); }
+            60% { transform: scale(1); }
+        }
+
+        /* Карточка с фактом */
+        .fact-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 24px;
+            padding: 40px 30px;
+            margin-bottom: 40px;
+            min-height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .fact-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(
+                from 0deg,
+                transparent 0%,
+                rgba(255, 190, 11, 0.1) 25%,
+                transparent 50%,
+                rgba(233, 69, 96, 0.1) 75%,
+                transparent 100%
+            );
+            animation: rotate 10s linear infinite;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .fact-card:hover::before {
+            opacity: 1;
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .fact-text {
+            position: relative;
+            z-index: 2;
+            font-size: 1.5rem;
+            color: white;
+            line-height: 1.7;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .fact-text.animate {
+            animation: factReveal 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes factReveal {
+            0% {
+                opacity: 0;
+                transform: translateY(20px) scale(0.9);
+            }
+            60% {
+                transform: translateY(-5px) scale(1.03);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Кнопка */
+        .btn-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        .btn {
+            position: relative;
+            z-index: 2;
+            font-size: 1.4rem;
+            font-weight: 700;
+            padding: 18px 50px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #f6d365 0%, #fda085 50%, #f6d365 100%);
+            background-size: 200% 200%;
+            color: #1a1a2e;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 40px rgba(246, 211, 101, 0.4);
+            outline: none;
+            animation: gradientShift 3s ease infinite;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 15px 50px rgba(246, 211, 101, 0.6);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 5px 20px rgba(246, 211, 101, 0.3);
+            transition: all 0.1s ease;
+        }
+
+        /* Эффект свечения вокруг кнопки */
+        .btn-wrapper::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 120%;
+            height: 120%;
+            background: radial-gradient(circle, rgba(246, 211, 101, 0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            z-index: 1;
+            animation: glowPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { opacity: 0.5; transform: translate(-50%, -50%) scale(1); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+        }
+
+        .btn span {
+            display: inline-block;
+            animation: sparkle 0.6s ease-in-out infinite alternate;
+        }
+
+        @keyframes sparkle {
+            from { transform: scale(1) rotate(-5deg); }
+            to { transform: scale(1.15) rotate(5deg); }
+        }
+
+        /* Счётчик фактов */
+        .counter {
+            margin-top: 30px;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+        }
+
+        .counter span {
+            color: #f6d365;
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 600px) {
+            .title {
+                font-size: 1.8rem;
+            }
+            .fact-text {
+                font-size: 1.2rem;
+            }
+            .fact-card {
+                padding: 30px 20px;
+                min-height: 140px;
+            }
+            .btn {
+                font-size: 1.1rem;
+                padding: 15px 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1 class="title">⚡ Машина фактов</h1>
+        <p class="subtitle">
+            Сделано с <span class="heart-emoji">❤️</span> для тебя
+        </p>
+
+        <!-- Карточка с фактом -->
+        <div class="fact-card" id="factCard">
+            <p class="fact-text" id="factText">
+                Нажми на кнопку, чтобы узнать что-то особенное о себе ✨
+            </p>
+        </div>
+
+        <!-- Кнопка -->
+        <div class="btn-wrapper">
+            <button class="btn" id="surpriseBtn">
+                <span>⚡</span> Удиви меня <span>⚡</span>
+            </button>
+        </div>
+
+        <!-- Счётчик -->
+        <p class="counter">
+            Узнано фактов: <span id="factCounter">0</span>
+        </p>
+    </div>
+
+    <script>
+        // ============================================
+        // МАШИНА СЛУЧАЙНЫХ ФАКТОВ
+        // Все факты написаны с любовью специально для тебя
+        // ============================================
+
+        const facts = [
+            "Ты знаешь, что у тебя самая крутая улыбка в мире? Она способна осветить даже самый хмурый день ☀️",
+            "Сегодня ты уже съел 0 вкусняшек. Исправь это немедленно! Ты заслуживаешь чего-то вкусного 🍰",
+            "Ты умеешь делать так, что даже скучный день становится весёлым. Это суперсила, между прочим 🦸",
+            "Знаешь ли ты, что твой смех — лучшее лекарство от любого стресса? Проверено наукой (ну, почти) 😄",
+            "По секрету: ты — причина, по которой кто-то сегодня улыбнулся. Даже не зная об этом 💫",
+            "Ты на 100% состоишь из крутости. Я проверял — сомнений нет! 🔥",
+            "Факт дня: обнимашки с тобой имеют терапевтический эффект. Доказано эмпирическим путём 🤗",
+            "Твой внутренний свет такой яркий, что звёзды завидуют. Не выключай его никогда ✨",
+            "Ты — тот самый человек, который делает мир лучше просто тем, что ты в нём есть 🌍",
+            "Говорят, что твои идеи обладают магической силой. Превращают невозможное в реальность 🪄",
+            "Ты достоин всех комплиментов, которые когда-либо слышал. И даже больше! 💝",
+            "Ты удивительный человек, и я хочу, чтобы ты знал это каждый день. Да, прямо сейчас! 🌟",
+            "Твой кофе вкуснее, твоя музыка громче, а твой стиль — круче всех. Это научный факт ☕",
+            "Ты обладаешь редким даром: с тобой невозможно не чувствовать себя комфортно. Это магия 🏡",
+            "Сегодня отличный день, чтобы напомнить: ты прекрасен. И точка 💎",
+            "У тебя талант находить приключения даже в самой обычной ситуации. Жизнь с тобой — квест 🗺️",
+            "Ты — ходячий генератор хорошего настроения. Батарейки не требуются, работает безотказно 🔋",
+            "Факт: твоё присутствие делает любую компанию в 10 раз веселее. Проверено! 🎉",
+            "Ты умеешь слушать так, что хочется рассказывать всё-всё-всё. Это редкий дар 👂💕",
+            "Знаешь, что общего между тобой и единорогом? Вы оба волшебные и уникальные 🦄",
+            "Секретный факт: твои глаза умеют говорить то, что не могут сказать слова 👀✨",
+            "Ты тот человек, ради которого хочется становиться лучше. Спасибо за это 🙏",
+            "В параллельной вселенной ты — рок-звезда. Но и в этой ты не менее крут! 🎸",
+            "Твоя доброта — это суперсила. Не каждый умеет быть таким тёплым человеком 🔥",
+            "Ты заслуживаешь самый лучший день. Каждый день. Без исключений 📅💫",
+            "Если бы комплименты были валютой, ты был бы миллиардером. Принимай! 💰💖",
+            "Ты удивительно талантлив в том, чтобы быть собой. Никто не делает это лучше тебя 🎭",
+            "Твои объятия — это безопасное место. Лучшее убежище от всех невзгод 🏠",
+            "Ты обладаешь способностью вдохновлять, даже когда просто молчишь. Это впечатляет 🌬️",
+            "Ты — настоящее сокровище. И я не устану тебе это повторять 💎",
+            "С тобой даже молчание уютное. Это особый уровень совместимости со вселенной 🌌",
+            "Ты — причина верить в чудеса. Потому что ты сам — чудо 🎁",
+            "Твоя энергия заразительна в самом лучшем смысле. Рядом с тобой хочется жить на полную ⚡",
+            "Ты достоин самой искренней любви, самого громкого смеха и самого сладкого десерта 🍫",
+            "Факт: ты справляешься со всем гораздо лучше, чем тебе кажется. Ты — герой своей истории 🛡️"
+        ];
+
+        // Элементы DOM
+        const factText = document.getElementById('factText');
+        const factCard = document.getElementById('factCard');
+        const surpriseBtn = document.getElementById('surpriseBtn');
+        const factCounter = document.getElementById('factCounter');
+
+        // Храним историю показанных фактов, чтобы не повторяться подряд
+        let shownFacts = [];
+        let totalFactsShown = 0;
+
+        /**
+         * Получить случайный факт, который ещё не был показан в этой серии
+         */
+        function getRandomFact() {
+            // Если все факты были показаны, сбрасываем историю
+            if (shownFacts.length >= facts.length) {
+                shownFacts = [];
+            }
+
+            // Фильтруем факты, которые ещё не показывали
+            const availableFacts = facts.filter((_, index) => !shownFacts.includes(index));
+
+            // Выбираем случайный из доступных
+            const randomIndex = Math.floor(Math.random() * availableFacts.length);
+            const selectedFact = availableFacts[randomIndex];
+
+            // Находим оригинальный индекс в массиве facts
+            const originalIndex = facts.indexOf(selectedFact);
+
+            // Добавляем в историю показанных
+            shownFacts.push(originalIndex);
+
+            return selectedFact;
+        }
+
+        /**
+         * Показать новый факт с анимацией
+         */
+        function showNewFact() {
+            const newFact = getRandomFact();
+
+            // Убираем анимацию
+            factText.classList.remove('animate');
+
+            // Форсируем reflow (трюк для перезапуска анимации)
+            void factText.offsetWidth;
+
+            // Меняем текст
+            factText.textContent = newFact;
+
+            // Запускаем анимацию
+            factText.classList.add('animate');
+
+            // Обновляем счётчик
+            totalFactsShown++;
+            factCounter.textContent = totalFactsShown;
+
+            // Добавляем эффект "вспышки" на карточку
+            factCard.style.boxShadow = '0 20px 60px rgba(246, 211, 101, 0.4)';
+            setTimeout(() => {
+                factCard.style.boxShadow = '0 20px 60px rgba(0, 0, 0, 0.3)';
+            }, 400);
+        }
+
+        /**
+         * Создать эффект частиц при клике на кнопку
+         */
+        function createParticles(e) {
+            const btn = e.currentTarget;
+            const rect = btn.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+
+            for (let i = 0; i < 12; i++) {
+                const particle = document.createElement('div');
+                const angle = (i / 12) * Math.PI * 2;
+                const distance = 60 + Math.random() * 40;
+                const tx = Math.cos(angle) * distance;
+                const ty = Math.sin(angle) * distance;
+
+                particle.style.cssText = `
+                    position: fixed;
+                    left: ${centerX}px;
+                    top: ${centerY}px;
+                    width: 8px;
+                    height: 8px;
+                    border-radius: 50%;
+                    background: #f6d365;
+                    pointer-events: none;
+                    z-index: 9999;
+                    transition: all 0.8s cubic-bezier(0, 0.5, 0.5, 1);
+                    opacity: 1;
+                `;
+
+                document.body.appendChild(particle);
+
+                // Запускаем анимацию
+                requestAnimationFrame(() => {
+                    particle.style.transform = `translate(${tx}px, ${ty}px) scale(0)`;
+                    particle.style.opacity = '0';
+                });
+
+                // Удаляем частицу после анимации
+                setTimeout(() => {
+                    particle.remove();
+                }, 800);
+            }
+        }
+
+        // Обработчик клика по кнопке
+        surpriseBtn.addEventListener('click', function(e) {
+            showNewFact();
+            createParticles(e);
+
+            // Виброотклик на мобильных устройствах (если поддерживается)
+            if (navigator.vibrate) {
+                navigator.vibrate(15);
+            }
+        });
+
+        // Поддержка клавиши Enter и Пробел
+        document.addEventListener('keydown', function(e) {
+            if (e.code === 'Space' || e.code === 'Enter') {
+                e.preventDefault();
+                surpriseBtn.click();
+                // Добавляем визуальный эффект нажатия
+                surpriseBtn.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    surpriseBtn.style.transform = '';
+                }, 100);
+            }
+        });
+
+        // Инициализация: показываем первый случайный факт при загрузке
+        window.addEventListener('load', function() {
+            // Небольшая задержка для красивого появления
+            setTimeout(() => {
+                showNewFact();
+            }, 800);
+        });
+
+        console.log('⚡ Машина случайных фактов готова!');
+        console.log('💝 Все факты написаны специально для тебя.');
+        console.log('Нажми на кнопку "Удиви меня" или нажми Пробел/Enter');
+    </script>
+</body>
+          </html>
